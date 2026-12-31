@@ -590,13 +590,14 @@ button, input, select {
 
 .verse-arabic {
   font-family: var(--font-arabic);
-  font-size: clamp(24px, 6.2vw, var(--arabic-size));
-  line-height: 2.3;
+  font-size: var(--arabic-size);
+  line-height: 2.25;
   text-align: right;
   direction: rtl;
   margin: 4px 0 14px;
   color: var(--text);
   word-spacing: 2px;
+  overflow-wrap: break-word;
 }
 
 .w {
@@ -667,12 +668,13 @@ button, input, select {
 
 .mushaf-line {
   font-family: var(--font-arabic);
-  font-size: clamp(22px, 3.6vw, calc(var(--arabic-size) * 0.92));
-  line-height: 2.25;
+  font-size: calc(var(--arabic-size) * 0.92);
+  line-height: 2.2;
   direction: rtl;
   text-align: center;
   margin: 0;
   padding: 1px 0;
+  overflow-wrap: break-word;
 }
 
 .mushaf-verse-span {
@@ -741,7 +743,7 @@ button, input, select {
 
 .mushaf-subtitle-text {
   margin: 0;
-  font-size: 14.5px;
+  font-size: calc(var(--english-size) * 0.92);
   line-height: 1.55;
   color: var(--text);
 }
@@ -1216,6 +1218,32 @@ button, input, select {
   background: var(--surface-alt);
   font-size: 13.5px;
   outline: none;
+}
+
+.font-preview-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.font-preview-ar {
+  font-family: var(--font-arabic);
+  font-size: var(--arabic-size);
+  line-height: 1.85;
+  text-align: right;
+  direction: rtl;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+.font-preview-en {
+  font-size: var(--english-size);
+  line-height: 1.5;
+  color: var(--text-muted);
 }
 
 .setting-row input[type="range"] {
@@ -1969,13 +1997,18 @@ kbd {
     padding: 16px 13px;
   }
 
+  .verse-arabic {
+    font-size: calc(var(--arabic-size) * 0.85);
+    line-height: 2.2;
+  }
+
   .mushaf-page-frame {
     padding: 16px 10px;
   }
 
   .mushaf-line {
-    font-size: clamp(19px, 5.2vw, 28px);
-    line-height: 2.2;
+    font-size: calc(var(--arabic-size) * 0.72);
+    line-height: 2.15;
   }
 
   .surah-banner {
@@ -2094,7 +2127,7 @@ kbd {
   }
 
   .mushaf-subtitle-text {
-    font-size: 13.5px;
+    font-size: calc(var(--english-size) * 0.88);
   }
 
   body.has-mushaf-subtitle {
