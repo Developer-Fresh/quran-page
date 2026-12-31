@@ -3,13 +3,65 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Quran Page</title>
-  <meta name="description" content="Page-by-page Holy Quran reader with word-by-word Arabic recitation and spoken English translation." />
+  <title>Quran &amp; English Audio — Page-by-Page Arabic Recitation &amp; Spoken Translation</title>
+  <meta name="description" content="Free, ad-free page-by-page Holy Quran reader and player (pages 1–604) with word-by-word Arabic recitation and spoken English Sahih International translation audio by Ibrahim Walk. Works offline as a mobile app (PWA)." />
+  <meta name="keywords" content="Quran English translation audio, Quran Arabic and English, page by page Quran, Mushaf with English audio, word by word Quran recitation, Sahih International audio, Ibrahim Walk, Mishary Alafasy English translation, Quran PWA offline, daily Quran reading" />
+  <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#1B6B56" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Quran Page" />
+  <meta name="apple-mobile-web-app-title" content="Quran &amp; English" />
+  <link rel="canonical" href="https://developer-fresh.github.io/quran-page/" />
+
+  <!-- Open Graph / WhatsApp / Telegram / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://developer-fresh.github.io/quran-page/" />
+  <meta property="og:site_name" content="Quran &amp; English Audio" />
+  <meta property="og:title" content="Quran &amp; English Audio — Page-by-Page Arabic &amp; Spoken Translation" />
+  <meta property="og:description" content="Read and listen page-by-page (1–604): word-by-word Arabic recitation followed immediately by spoken English translation (Sahih International, Ibrahim Walk). Free, ad-free, and installable on mobile." />
+  <meta property="og:image" content="https://developer-fresh.github.io/quran-page/icons/icon-512.png" />
+  <meta property="og:image:width" content="512" />
+  <meta property="og:image:height" content="512" />
+  <meta property="og:image:alt" content="Quran &amp; English Audio app icon — open Mushaf with crescent" />
+  <meta property="og:locale" content="en_US" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Quran &amp; English Audio — Page-by-Page Arabic &amp; Spoken Translation" />
+  <meta name="twitter:description" content="Free page-by-page Quran reader with word-by-word Arabic recitation and spoken English translation audio. Works on desktop and mobile with offline Juz downloads." />
+  <meta name="twitter:image" content="https://developer-fresh.github.io/quran-page/icons/icon-512.png" />
+
+  <!-- Structured Data for Search Engines (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Quran & English Audio",
+    "alternateName": "Page-by-Page Quran with Arabic & Spoken English Translation",
+    "url": "https://developer-fresh.github.io/quran-page/",
+    "image": "https://developer-fresh.github.io/quran-page/icons/icon-512.png",
+    "description": "Free, ad-free page-by-page Holy Quran web app (604 Madani Mushaf pages) pairing word-by-word Arabic recitation with spoken English Sahih International translation audio by Ibrahim Walk.",
+    "applicationCategory": "ReferenceApplication",
+    "operatingSystem": "Web, Android, iOS, Windows, macOS",
+    "inLanguage": ["en", "ar"],
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "Page-by-page Madani Mushaf navigation (pages 1–604) and 30 Juz sidebar",
+      "Word-by-word Arabic recitation highlighting synced to millisecond timestamps",
+      "Spoken English translation audio (Sahih International by Ibrahim Walk) after each verse",
+      "Translation view and printed Mushaf line-by-line view with live English subtitles",
+      "5-second cancelable auto-advance countdown between pages",
+      "Installable mobile Progressive Web App (PWA) with offline Juz downloads",
+      "Daily page completion tracker and streak"
+    ]
+  }
+  </script>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -34,7 +86,7 @@
           </svg>
         </button>
         <div class="brand-text">
-          <span class="brand-title">Quran Page</span>
+          <span class="brand-title">Quran &amp; English</span>
           <span class="brand-meta" id="pageMeta">Loading…</span>
         </div>
       </div>
@@ -418,6 +470,23 @@
 
   <!-- Word Hover Tooltip -->
   <div class="word-tooltip" id="wordTooltip" hidden></div>
+
+  <noscript>
+    <div style="max-width:720px;margin:24px auto;padding:20px;font-family:sans-serif;line-height:1.6;">
+      <h1>Quran &amp; English Audio — Page-by-Page Arabic &amp; Spoken Translation</h1>
+      <p>
+        Please enable JavaScript to read and listen to all 604 pages of the Holy Quran with
+        word-by-word Arabic recitation (Mishary Rashid al-Afasy, AbdulBaset, Al-Husary,
+        As-Sudais, Al-Minshawi) followed by spoken English translation audio (Sahih International,
+        read by Ibrahim Walk).
+      </p>
+      <p>
+        Features include Translation and Mushaf page views, 30 Juz and 114 Surah navigation,
+        a 5-second countdown between pages, daily progress tracking, and offline Juz downloads
+        as an installable mobile app (PWA).
+      </p>
+    </div>
+  </noscript>
 
   <script src="app.js"></script>
 </body>
