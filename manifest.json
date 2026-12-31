@@ -1,7 +1,7 @@
 {
-  "name": "Quran Page",
-  "short_name": "Quran Page",
-  "description": "Page-by-page Holy Quran reader with word-by-word Arabic recitation and spoken English translation.",
+  "name": "Quran & English Audio — Page-by-Page",
+  "short_name": "Quran & English",
+  "description": "Free, ad-free page-by-page Holy Quran reader (pages 1–604) with word-by-word Arabic recitation and spoken English Sahih International translation audio.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,6 +9,7 @@
   "background_color": "#FBF9F5",
   "theme_color": "#1B6B56",
   "lang": "en",
+  "categories": ["education", "books", "reference"],
   "icons": [
     {
       "src": "./icons/icon-192.png",
