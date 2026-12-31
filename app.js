@@ -188,9 +188,11 @@
     offlineStorageInfo: document.getElementById('offlineStorageInfo'),
     clearOfflineBtn: document.getElementById('clearOfflineBtn'),
     downloadCurrentJuzBtn: document.getElementById('downloadCurrentJuzBtn'),
+    downloadAllJuzBtn: document.getElementById('downloadAllJuzBtn'),
     offlineProgressWrap: document.getElementById('offlineProgressWrap'),
     offlineProgressFill: document.getElementById('offlineProgressFill'),
     offlineProgressText: document.getElementById('offlineProgressText'),
+    cancelOfflineBtn: document.getElementById('cancelOfflineBtn'),
     statCompleted: document.getElementById('statCompleted'),
     statRemaining: document.getElementById('statRemaining'),
     statStreak: document.getElementById('statStreak'),
@@ -1456,6 +1458,67 @@
 
         el.drawerContent.appendChild(item);
       }
+
+      // Bottom "Download All 30 Juz" card right after Juz 30
+      const savedCount = prefs.downloadedJuz.length;
+      const remainingCount = 30 - savedCount;
+      const allCard = document.createElement('div');
+      allCard.className = 'drawer-download-all-card';
+
+      const allHead = document.createElement('div');
+      allHead.className = 'drawer-download-all-head';
+      allHead.innerHTML = `<strong>Offline Full Quran</strong><span>${savedCount}/30 saved</span>`;
+      allCard.appendChild(allHead);
+
+      if (offlineBusy) {
+        const bar = document.createElement('div');
+        bar.className = 'offline-progress-bar';
+        const fill = document.createElement('div');
+        fill.className = 'offline-progress-fill';
+        fill.id = 'drawerOfflineProgressFill';
+        fill.style.width = `${offlineLastPct}%`;
+        bar.appendChild(fill);
+        allCard.appendChild(bar);
+
+        const row = document.createElement('div');
+        row.className = 'offline-progress-row';
+        const statusTxt = document.createElement('span');
+        statusTxt.className = 'setting-hint';
+        statusTxt.id = 'drawerOfflineProgressText';
+        statusTxt.textContent = offlineLastText;
+        const stopBtn = document.createElement('button');
+        stopBtn.type = 'button';
+        stopBtn.className = 'offline-stop-btn';
+        stopBtn.textContent = 'Stop';
+        stopBtn.addEventListener('click', cancelOfflineDownload);
+        row.append(statusTxt, stopBtn);
+        allCard.appendChild(row);
+      } else {
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = remainingCount === 0 ? 'secondary-btn offline-dl-btn' : 'primary-btn offline-dl-btn';
+        allBtn.textContent =
+          remainingCount === 0
+            ? 'All 30 Juz Saved Offline ✓'
+            : savedCount > 0
+            ? `Download All Remaining (${remainingCount} Juz)`
+            : 'Download All 30 Juz Offline';
+        allBtn.disabled = remainingCount === 0;
+        allBtn.addEventListener('click', () => downloadAllRemainingJuz());
+        allCard.appendChild(allBtn);
+
+        if (remainingCount > 0) {
+          const hint = document.createElement('span');
+          hint.className = 'setting-hint';
+          hint.textContent =
+            savedCount > 0
+              ? 'Skips already downloaded Juz and avoids duplicates. Keep screen awake on Wi-Fi.'
+              : 'Downloads on Wi-Fi (~1.6–2 GB total). Plug in your phone while it runs.';
+          allCard.appendChild(hint);
+        }
+      }
+
+      el.drawerContent.appendChild(allCard);
       return;
     }
 
@@ -1510,6 +1573,47 @@
   const DATA_CACHE = 'quran-page-data-v1';
   const AUDIO_CACHE = 'quran-page-audio-v1';
   let offlineBusy = false;
+  let offlineCancelRequested = false;
+  let offlineLastPct = 0;
+  let offlineLastText = 'Preparing…';
+  let wakeLockSentinel = null;
+
+  async function acquireWakeLock() {
+    if (!('wakeLock' in navigator)) return;
+    try {
+      wakeLockSentinel = await navigator.wakeLock.request('screen');
+    } catch {
+      wakeLockSentinel = null;
+    }
+  }
+
+  async function releaseWakeLock() {
+    if (!wakeLockSentinel) return;
+    try {
+      await wakeLockSentinel.release();
+    } catch {
+      // ignore
+    }
+    wakeLockSentinel = null;
+  }
+
+  function setOfflineProgress(pct, text) {
+    offlineLastPct = Math.max(0, Math.min(100, Math.round(pct)));
+    offlineLastText = text;
+    if (el.offlineProgressFill) el.offlineProgressFill.style.width = `${offlineLastPct}%`;
+    if (el.offlineProgressText) el.offlineProgressText.textContent = text;
+    const drawerFill = document.getElementById('drawerOfflineProgressFill');
+    const drawerTxt = document.getElementById('drawerOfflineProgressText');
+    if (drawerFill) drawerFill.style.width = `${offlineLastPct}%`;
+    if (drawerTxt) drawerTxt.textContent = text;
+  }
+
+  function cancelOfflineDownload() {
+    if (!offlineBusy) return;
+    offlineCancelRequested = true;
+    setOfflineProgress(offlineLastPct, 'Stopping after current clip…');
+    showToast('Stopping offline download (saved Juz are kept).');
+  }
 
   function formatBytes(bytes) {
     if (!bytes || bytes <= 0) return '0 MB';
@@ -1522,12 +1626,25 @@
     if (!el.offlineStorageInfo) return;
     const currentJuz = getJuzForPage(prefs.currentPage);
     const isSaved = prefs.downloadedJuz.includes(currentJuz);
+    const remaining = 30 - prefs.downloadedJuz.length;
+
     el.downloadCurrentJuzBtn.textContent = offlineBusy
-      ? 'Downloading…'
+      ? 'Download in progress…'
       : isSaved
       ? `Juz ${currentJuz} Saved Offline ✓`
       : `Download Juz ${currentJuz} for Offline`;
     el.downloadCurrentJuzBtn.disabled = offlineBusy || isSaved;
+
+    if (el.downloadAllJuzBtn) {
+      el.downloadAllJuzBtn.textContent = offlineBusy
+        ? 'Downloading…'
+        : remaining === 0
+        ? 'All 30 Juz Saved Offline ✓'
+        : prefs.downloadedJuz.length > 0
+        ? `Download All Remaining (${remaining} Juz)`
+        : 'Download All 30 Juz Offline';
+      el.downloadAllJuzBtn.disabled = offlineBusy || remaining === 0;
+    }
 
     let sizeText = `${prefs.downloadedJuz.length} / 30 Juz saved`;
     if (navigator.storage?.estimate) {
@@ -1543,13 +1660,88 @@
     el.offlineStorageInfo.textContent = sizeText;
   }
 
-  async function cacheUrlIfMissing(cache, url) {
+  async function cacheUrlIfMissing(cache, url, retries = 1) {
     const existing = await cache.match(url);
     if (existing) return true;
-    const res = await fetch(url, { mode: 'cors' });
-    if (!res.ok) return false;
-    await cache.put(url, res);
-    return true;
+    for (let attempt = 0; attempt <= retries; attempt += 1) {
+      try {
+        const res = await fetch(url, { mode: 'cors' });
+        if (res.ok) {
+          await cache.put(url, res);
+          return true;
+        }
+      } catch {
+        if (attempt < retries) {
+          await new Promise((r) => setTimeout(r, 400));
+        }
+      }
+    }
+    return false;
+  }
+
+  async function downloadSingleJuzCore(juzNum, dataCache, audioCache, prefixLabel = '') {
+    const start = JUZ_START_PAGES[juzNum - 1];
+    const end = juzNum < 30 ? JUZ_START_PAGES[juzNum] - 1 : TOTAL_PAGES;
+
+    await cacheUrlIfMissing(dataCache, `${API_BASE}/chapters?language=en`);
+    const allVerses = [];
+    const chapterIds = new Set();
+
+    for (let p = start; p <= end; p += 1) {
+      if (offlineCancelRequested) return { cancelled: true, failed: 0 };
+      const pageUrl =
+        `${API_BASE}/verses/by_page/${p}` +
+        `?words=true&translations=${SAHIH_TRANSLATION_ID}&per_page=50` +
+        `&word_fields=text_uthmani,line_number,position`;
+      setOfflineProgress(2, `${prefixLabel}Saving text p.${p} (${start}–${end})…`);
+      await cacheUrlIfMissing(dataCache, pageUrl);
+      const verses = await fetchPageVerses(p);
+      verses.forEach((v) => {
+        allVerses.push(v);
+        chapterIds.add(parseVerseKey(v.verse_key).surah);
+      });
+    }
+
+    // Arabic chapter audio (shared across multi-Juz Surahs — automatically skipped if already cached!)
+    const arabicUrls = [];
+    for (const cid of chapterIds) {
+      if (offlineCancelRequested) return { cancelled: true, failed: 0 };
+      const segUrl = `${API_BASE}/chapter_recitations/${prefs.reciterId}/${cid}?segments=true`;
+      await cacheUrlIfMissing(dataCache, segUrl);
+      const chData = await fetchChapterAudioData(prefs.reciterId, cid);
+      if (chData.audioUrl) arabicUrls.push(chData.audioUrl);
+    }
+
+    const englishUrls = allVerses.map((v) => englishAudioUrl(v.verse_key));
+    const audioUrls = [...arabicUrls, ...englishUrls];
+    const total = audioUrls.length;
+    let done = 0;
+    let failed = 0;
+
+    // Fetch in small polite batches of 3 for faster overnight downloads
+    const BATCH_SIZE = 3;
+    for (let i = 0; i < total; i += BATCH_SIZE) {
+      if (offlineCancelRequested) return { cancelled: true, failed };
+      const chunk = audioUrls.slice(i, i + BATCH_SIZE);
+      const results = await Promise.all(
+        chunk.map((url) => cacheUrlIfMissing(audioCache, url, 1))
+      );
+      results.forEach((ok) => {
+        if (!ok) failed += 1;
+      });
+      done += chunk.length;
+      const pct = Math.round((done / Math.max(1, total)) * 100);
+      setOfflineProgress(
+        pct,
+        `${prefixLabel}Juz ${juzNum}: ${pct}% (${done}/${total})`
+      );
+    }
+
+    if (!prefs.downloadedJuz.includes(juzNum)) {
+      prefs.downloadedJuz = [...prefs.downloadedJuz, juzNum].sort((a, b) => a - b);
+      savePersisted();
+    }
+    return { cancelled: false, failed };
   }
 
   async function downloadJuzOffline(juzNum) {
@@ -1560,91 +1752,106 @@
     }
 
     offlineBusy = true;
+    offlineCancelRequested = false;
     el.offlineProgressWrap.hidden = false;
-    el.offlineProgressFill.style.width = '2%';
-    el.offlineProgressText.textContent = `Preparing Juz ${juzNum}…`;
+    setOfflineProgress(2, `Preparing Juz ${juzNum}…`);
     refreshOfflineUI();
     if (!el.navDrawer.hidden) renderDrawerContent();
 
-    // Ask browser to treat storage as persistent (prevents silent auto-clear on Android)
     if (navigator.storage?.persist) {
-      try {
-        await navigator.storage.persist();
-      } catch {
-        // ignore
+      try { await navigator.storage.persist(); } catch { /* ignore */ }
+    }
+    await acquireWakeLock();
+
+    try {
+      const dataCache = await caches.open(DATA_CACHE);
+      const audioCache = await caches.open(AUDIO_CACHE);
+      const res = await downloadSingleJuzCore(juzNum, dataCache, audioCache);
+      if (res.cancelled) {
+        showToast(`Stopped Juz ${juzNum} download.`);
+      } else {
+        showToast(
+          res.failed > 0
+            ? `Juz ${juzNum} saved (${res.failed} clips skipped).`
+            : `Juz ${juzNum} ready offline!`
+        );
       }
+    } catch {
+      showToast(`Could not finish downloading Juz ${juzNum}. Check connection.`);
+    } finally {
+      await releaseWakeLock();
+      offlineBusy = false;
+      offlineCancelRequested = false;
+      setTimeout(() => {
+        if (!offlineBusy) el.offlineProgressWrap.hidden = true;
+      }, 1500);
+      refreshOfflineUI();
+      if (!el.navDrawer.hidden) renderDrawerContent();
+    }
+  }
+
+  async function downloadAllRemainingJuz() {
+    if (offlineBusy) return;
+    if (!('caches' in window)) {
+      showToast('Offline caching is not supported in this browser.');
+      return;
     }
 
-    const start = JUZ_START_PAGES[juzNum - 1];
-    const end = juzNum < 30 ? JUZ_START_PAGES[juzNum] - 1 : TOTAL_PAGES;
+    const queue = [];
+    for (let j = 1; j <= 30; j += 1) {
+      if (!prefs.downloadedJuz.includes(j)) queue.push(j);
+    }
+    if (!queue.length) {
+      showToast('All 30 Juz are already saved offline!');
+      return;
+    }
+
+    offlineBusy = true;
+    offlineCancelRequested = false;
+    el.offlineProgressWrap.hidden = false;
+    setOfflineProgress(1, `Queued ${queue.length} Juz…`);
+    refreshOfflineUI();
+    if (!el.navDrawer.hidden) renderDrawerContent();
+
+    if (navigator.storage?.persist) {
+      try { await navigator.storage.persist(); } catch { /* ignore */ }
+    }
+    await acquireWakeLock();
+
+    let totalFailed = 0;
+    let completedThisRun = 0;
 
     try {
       const dataCache = await caches.open(DATA_CACHE);
       const audioCache = await caches.open(AUDIO_CACHE);
 
-      // 1) Fetch & cache chapters + all page JSON in this Juz
-      await cacheUrlIfMissing(dataCache, `${API_BASE}/chapters?language=en`);
-      const allVerses = [];
-      const chapterIds = new Set();
-
-      for (let p = start; p <= end; p += 1) {
-        const pageUrl =
-          `${API_BASE}/verses/by_page/${p}` +
-          `?words=true&translations=${SAHIH_TRANSLATION_ID}&per_page=50` +
-          `&word_fields=text_uthmani,line_number,position`;
-        el.offlineProgressText.textContent = `Saving text for page ${p} (${start}–${end})…`;
-        await cacheUrlIfMissing(dataCache, pageUrl);
-        const verses = await fetchPageVerses(p);
-        verses.forEach((v) => {
-          allVerses.push(v);
-          chapterIds.add(parseVerseKey(v.verse_key).surah);
-        });
+      for (let idx = 0; idx < queue.length; idx += 1) {
+        if (offlineCancelRequested) break;
+        const juzNum = queue[idx];
+        const prefix = `[${idx + 1}/${queue.length}] `;
+        const res = await downloadSingleJuzCore(juzNum, dataCache, audioCache, prefix);
+        if (res.cancelled) break;
+        totalFailed += res.failed;
+        completedThisRun += 1;
+        refreshOfflineUI();
       }
 
-      // 2) Build exact list of Arabic chapter audio + English ayah audio URLs
-      const audioUrls = [];
-      for (const cid of chapterIds) {
-        const segUrl = `${API_BASE}/chapter_recitations/${prefs.reciterId}/${cid}?segments=true`;
-        await cacheUrlIfMissing(dataCache, segUrl);
-        const chData = await fetchChapterAudioData(prefs.reciterId, cid);
-        if (chData.audioUrl) audioUrls.push(chData.audioUrl);
+      if (offlineCancelRequested) {
+        showToast(`Paused after ${completedThisRun} Juz. Already saved Juz are kept!`);
+      } else if (totalFailed > 0) {
+        showToast(`Finished (${totalFailed} clips skipped — tap Download All to retry missing).`);
+      } else {
+        showToast('All 30 Juz are now saved offline!');
       }
-      allVerses.forEach((v) => audioUrls.push(englishAudioUrl(v.verse_key)));
-
-      const total = audioUrls.length;
-      let done = 0;
-      let failed = 0;
-
-      for (const url of audioUrls) {
-        try {
-          const ok = await cacheUrlIfMissing(audioCache, url);
-          if (!ok) failed += 1;
-        } catch {
-          failed += 1;
-        }
-        done += 1;
-        const pct = Math.round((done / Math.max(1, total)) * 100);
-        el.offlineProgressFill.style.width = `${pct}%`;
-        el.offlineProgressText.textContent = `Downloading Juz ${juzNum} audio… ${pct}% (${done}/${total})`;
-      }
-
-      if (!prefs.downloadedJuz.includes(juzNum)) {
-        prefs.downloadedJuz = [...prefs.downloadedJuz, juzNum].sort((a, b) => a - b);
-        savePersisted();
-      }
-
-      showToast(
-        failed > 0
-          ? `Juz ${juzNum} saved (${failed} clips skipped).`
-          : `Juz ${juzNum} ready offline!`
-      );
     } catch {
-      showToast(`Could not finish downloading Juz ${juzNum}. Check connection.`);
+      showToast('Download interrupted. Tap Download All Remaining to resume.');
     } finally {
+      await releaseWakeLock();
       offlineBusy = false;
+      offlineCancelRequested = false;
       setTimeout(() => {
         if (!offlineBusy) el.offlineProgressWrap.hidden = true;
-      }, 1500);
+      }, 2000);
       refreshOfflineUI();
       if (!el.navDrawer.hidden) renderDrawerContent();
     }
@@ -1878,6 +2085,9 @@
   el.downloadCurrentJuzBtn.addEventListener('click', () => {
     downloadJuzOffline(getJuzForPage(prefs.currentPage));
   });
+
+  el.downloadAllJuzBtn.addEventListener('click', downloadAllRemainingJuz);
+  el.cancelOfflineBtn.addEventListener('click', cancelOfflineDownload);
 
   el.clearOfflineBtn.addEventListener('click', clearAllOffline);
 
