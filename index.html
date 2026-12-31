@@ -412,12 +412,16 @@
           </div>
           <div class="offline-actions">
             <button type="button" class="primary-btn offline-dl-btn" id="downloadCurrentJuzBtn">Download Current Juz</button>
+            <button type="button" class="secondary-btn offline-dl-btn" id="downloadAllJuzBtn">Download All Remaining</button>
           </div>
           <div class="offline-progress-wrap" id="offlineProgressWrap" hidden>
             <div class="offline-progress-bar">
               <div class="offline-progress-fill" id="offlineProgressFill" style="width: 0%"></div>
             </div>
-            <span class="setting-hint" id="offlineProgressText">Preparing…</span>
+            <div class="offline-progress-row">
+              <span class="setting-hint" id="offlineProgressText">Preparing…</span>
+              <button type="button" class="offline-stop-btn" id="cancelOfflineBtn">Stop</button>
+            </div>
           </div>
         </div>
 
