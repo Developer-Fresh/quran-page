@@ -2,7 +2,7 @@
 
 A free, ad-free, open web app and installable mobile PWA to read and listen to the Holy Quran **page-by-page (all 604 Madani Mushaf pages)** with **word-by-word Arabic recitation** immediately followed by **spoken English translation** (*Sahih International*, read by Ibrahim Walk).
 
-**Live App:** [https://developer-fresh.github.io/quran-page/](https://developer-fresh.github.io/quran-page/)
+**Live App:** [https://developer-fresh.github.io/quran-page/](https://developer-fresh.github.io/quran-page/) · [About & FAQ Guide](https://developer-fresh.github.io/quran-page/about.html)
 
 ## Why this exists
 Most Quran websites either show text + word-by-word highlighting *without* spoken English audio, or stream Arabic + English audio Surah-by-Surah *without* highlighted pages. **Quran & English Audio** combines both in a calm, easy-to-track daily page-by-page interface.
