@@ -5,7 +5,7 @@
    - Audio cache: everyayah.com & download.quranicaudio.com MP3s
    ========================================================================== */
 
-const SHELL_CACHE = 'quran-page-shell-v1';
+const SHELL_CACHE = 'quran-page-shell-v2';
 const DATA_CACHE = 'quran-page-data-v1';
 const AUDIO_CACHE = 'quran-page-audio-v1';
 
